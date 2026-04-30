@@ -1,84 +1,95 @@
 <?php 
 include 'koneksi.php'; 
 
-// TAMBAH DATA
+// ================= TAMBAH =================
 if(isset($_POST['tambah'])){
-    $nama = $_POST['nama'];
-    $brand = $_POST['brand'];
-    $harga = $_POST['harga'];
-    $stok = $_POST['stok'];
-    $deskripsi = $_POST['deskripsi'];
-    $gambar = $_POST['gambar'];
+    mysqli_query($conn, "INSERT INTO produk 
+    (nama_sepatu, brand, harga, stok, deskripsi, gambar) VALUES (
+    '$_POST[nama]',
+    '$_POST[brand]',
+    '$_POST[harga]',
+    '$_POST[stok]',
+    '$_POST[deskripsi]',
+    '$_POST[gambar]'
+    )");
 
-    mysqli_query($conn, "INSERT INTO produk (nama_sepatu, brand, harga, stok, deskripsi, gambar) 
-                         VALUES ('$nama', '$brand', '$harga', '$stok', '$deskripsi', '$gambar')");
     header("Location: admin.php");
 }
 
-// HAPUS DATA
+// ================= HAPUS =================
 if(isset($_GET['hapus'])){
-    $id = $_GET['hapus'];
-    mysqli_query($conn, "DELETE FROM produk WHERE id=$id");
+    mysqli_query($conn, "DELETE FROM produk WHERE id=$_GET[hapus]");
     header("Location: admin.php");
 }
 
-// AMBIL DATA EDIT
+// ================= AMBIL DATA EDIT =================
 $edit = false;
 if(isset($_GET['edit'])){
     $edit = true;
-    $id = $_GET['edit'];
-    $data_edit = mysqli_query($conn, "SELECT * FROM produk WHERE id=$id");
-    $d = mysqli_fetch_array($data_edit);
+    $data = mysqli_query($conn, "SELECT * FROM produk WHERE id=$_GET[edit]");
+    $d = mysqli_fetch_array($data);
 }
 
-// UPDATE DATA
+// ================= UPDATE =================
 if(isset($_POST['update'])){
-    $id = $_POST['id'];
-    $nama = $_POST['nama'];
-    $brand = $_POST['brand'];
-    $harga = $_POST['harga'];
-    $stok = $_POST['stok'];
-    $deskripsi = $_POST['deskripsi'];
-    $gambar = $_POST['gambar'];
-
-    mysqli_query($conn, "UPDATE produk SET 
-        nama_sepatu='$nama',
-        brand='$brand',
-        harga='$harga',
-        stok='$stok',
-        deskripsi='$deskripsi',
-        gambar='$gambar'
-        WHERE id=$id");
+    mysqli_query($conn, "UPDATE produk SET
+        nama_sepatu='$_POST[nama]',
+        brand='$_POST[brand]',
+        harga='$_POST[harga]',
+        stok='$_POST[stok]',
+        deskripsi='$_POST[deskripsi]',
+        gambar='$_POST[gambar]'
+        WHERE id=$_POST[id]
+    ");
 
     header("Location: admin.php");
 }
 ?>
 
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-    <title>Admin - Maroon Run</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<title>Admin Maroon Run</title>
 
-    <style>
-        body { background:#f5f5f5; }
-        .card { border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
-        th { background:black; color:white; }
-    </style>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: #f5f5f5;
+}
+
+.card {
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+th {
+    background: black;
+    color: white;
+}
+
+.btn {
+    border-radius: 8px;
+}
+</style>
+
 </head>
-
 <body>
+
 <div class="container py-5">
 
 <h3 class="mb-4">Dashboard Admin</h3>
 
 <!-- FORM -->
 <div class="card p-4 mb-4">
+
 <h5><?php echo $edit ? "Edit Produk" : "Tambah Produk"; ?></h5>
 
-<form method="POST" class="row g-3">
+<form method="POST">
 
 <input type="hidden" name="id" value="<?php echo $edit ? $d['id'] : ''; ?>">
+
+<div class="row g-3">
 
 <div class="col-md-6">
 <input type="text" name="nama" class="form-control" placeholder="Nama Sepatu"
@@ -106,7 +117,7 @@ value="<?php echo $edit ? $d['deskripsi'] : ''; ?>">
 </div>
 
 <div class="col-md-6">
-<input type="text" name="gambar" class="form-control" placeholder="Gambar"
+<input type="text" name="gambar" class="form-control" placeholder="Nama file gambar"
 value="<?php echo $edit ? $d['gambar'] : ''; ?>" required>
 </div>
 
@@ -118,12 +129,14 @@ value="<?php echo $edit ? $d['gambar'] : ''; ?>" required>
 <?php } ?>
 </div>
 
+</div>
 </form>
 </div>
 
 <!-- TABLE -->
 <div class="card p-3">
-<table class="table">
+
+<table class="table table-hover">
 <thead>
 <tr>
 <th>ID</th>
@@ -138,24 +151,27 @@ value="<?php echo $edit ? $d['gambar'] : ''; ?>" required>
 <tbody>
 <?php
 $data = mysqli_query($conn, "SELECT * FROM produk");
-while($d = mysqli_fetch_array($data)){
+while($row = mysqli_fetch_array($data)){
 ?>
 <tr>
-<td><?php echo $d['id']; ?></td>
-<td><?php echo $d['nama_sepatu']; ?></td>
-<td><?php echo $d['brand']; ?></td>
-<td>Rp <?php echo number_format($d['harga']); ?></td>
-<td><?php echo $d['stok']; ?></td>
+<td><?php echo $row['id']; ?></td>
+<td><?php echo $row['nama_sepatu']; ?></td>
+<td><?php echo $row['brand']; ?></td>
+<td>Rp <?php echo number_format($row['harga']); ?></td>
+<td><?php echo $row['stok']; ?></td>
 <td>
-<a href="?edit=<?php echo $d['id']; ?>" class="btn btn-warning btn-sm">Edit</a>
-<a href="?hapus=<?php echo $d['id']; ?>" class="btn btn-danger btn-sm">Hapus</a>
+<a href="?edit=<?php echo $row['id']; ?>" class="btn btn-warning btn-sm">Edit</a>
+<a href="?hapus=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus?')">Hapus</a>
 </td>
 </tr>
 <?php } ?>
 </tbody>
+
 </table>
+
 </div>
 
 </div>
+
 </body>
 </html>
